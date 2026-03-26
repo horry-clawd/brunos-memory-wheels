@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bruno's Memory Wheels — The Forbidden Combinatorial Cosmos</title>
+  <meta name="description" content="Interactive explorer of Giordano Bruno's memory wheels — rotating Renaissance machines for thought, imagination, and impossible combinations." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ember: '#f59e0b',
+            dusk: '#0b1020',
+            night: '#070b16',
+            violetfire: '#8b5cf6'
+          },
+          boxShadow: {
+            glow: '0 0 30px rgba(245, 158, 11, 0.28)',
+            violet: '0 0 40px rgba(139, 92, 246, 0.22)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg1: #070b16;
+      --bg2: #0f172a;
+      --gold: #f6c35b;
+      --cream: #f8f1da;
+      --ring1: #f59e0b;
+      --ring2: #8b5cf6;
+      --ring3: #22d3ee;
+      --card: rgba(15, 23, 42, 0.72);
+      --border: rgba(248, 241, 218, 0.12);
+    }
+    body {
+      background:
+        radial-gradient(circle at top, rgba(139, 92, 246, 0.18), transparent 30%),
+        radial-gradient(circle at 80% 20%, rgba(34, 211, 238, 0.10), transparent 20%),
+        linear-gradient(180deg, var(--bg2), var(--bg1));
+    }
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+    }
+    .wheel-shell {
+      position: relative;
+      width: min(86vw, 560px);
+      height: min(86vw, 560px);
+      margin: 0 auto;
+      border-radius: 9999px;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 0 28px rgba(245, 158, 11, 0.18));
+    }
+    .wheel-stars {
+      position: absolute;
+      inset: -8%;
+      border-radius: 9999px;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(255,255,255,0.78) 0 1px, transparent 1px),
+        radial-gradient(circle at 14% 58%, rgba(255,255,255,0.5) 0 1.5px, transparent 1.5px),
+        radial-gradient(circle at 82% 36%, rgba(255,255,255,0.65) 0 1.2px, transparent 1.2px),
+        radial-gradient(circle at 68% 82%, rgba(255,255,255,0.45) 0 1.5px, transparent 1.5px),
+        radial-gradient(circle at 30% 78%, rgba(255,255,255,0.52) 0 1.3px, transparent 1.3px);
+      opacity: 0.8;
+      animation: pulseStars 8s ease-in-out infinite;
+    }
+    .ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 1px solid rgba(248, 241, 218, 0.16);
+      box-shadow: inset 0 0 28px rgba(248, 241, 218, 0.05), 0 0 25px rgba(245, 158, 11, 0.08);
+      display: grid;
+      place-items: center;
+      transition: transform 700ms cubic-bezier(.22,.61,.36,1), box-shadow 300ms ease;
+      overflow: visible;
+    }
+    .ring::before {
+      content: '';
+      position: absolute;
+      inset: 2.2%;
+      border-radius: 9999px;
+      border: 1px dashed rgba(248, 241, 218, 0.12);
+    }
+    .ring-label {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-origin: 0 0;
+      font-size: 0.72rem;
+      line-height: 1.05;
+      text-align: center;
+      width: 110px;
+      margin-left: -55px;
+      color: #f8f1da;
+      text-shadow: 0 0 8px rgba(0,0,0,.8);
+      opacity: 0.95;
+    }
+    .ring-outer { width: 100%; height: 100%; }
+    .ring-middle { width: 72%; height: 72%; }
+    .ring-inner { width: 44%; height: 44%; }
+    .pointer {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 26px solid var(--gold);
+      filter: drop-shadow(0 0 12px rgba(246, 195, 91, 0.9));
+      z-index: 25;
+    }
+    .center-core {
+      position: absolute;
+      width: 23%;
+      height: 23%;
+      min-width: 110px;
+      min-height: 110px;
+      border-radius: 9999px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(246, 195, 91, 0.18), rgba(12,18,34,.95));
+      border: 1px solid rgba(246, 195, 91, 0.32);
+      box-shadow: 0 0 32px rgba(246, 195, 91, 0.22);
+      z-index: 15;
+    }
+    .spark {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 7px; height: 7px;
+      margin-left: -3.5px; margin-top: -3.5px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(248,241,218,1), rgba(246,195,91,.6));
+      box-shadow: 0 0 18px rgba(246,195,91,0.8);
+      animation: sparkFly 1200ms ease-out forwards;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .timeline-dot::before {
+      content: '';
+      position: absolute;
+      left: -0.45rem;
+      top: 0.4rem;
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, var(--ring1), var(--ring2));
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+    .range-accent::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px; border-radius: 9999px;
+      background: var(--gold); border: 2px solid #0f172a;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.20);
+    }
+    .range-accent::-moz-range-thumb {
+      width: 18px; height: 18px; border-radius: 9999px;
+      background: var(--gold); border: 2px solid #0f172a;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.20);
+    }
+    @keyframes pulseStars {
+      0%, 100% { transform: scale(1); opacity: .68; }
+      50% { transform: scale(1.03); opacity: .95; }
+    }
+    @keyframes sparkFly {
+      from { transform: translate(0, 0) scale(1); opacity: 1; }
+      to { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .wheel-stars { opacity: .45; }
+    }
+  </style>
+</head>
+<body class="text-slate-100 selection:bg-amber-300 selection:text-slate-950">
+  <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <header class="mb-10">
+      <div class="glass rounded-3xl p-6 sm:p-8 shadow-violet">
+        <p class="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-200/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.28em] text-amber-200">Nightly Build · Philosophy · Memory Arts</p>
+        <h1 class="max-w-4xl text-4xl font-black leading-tight text-amber-50 sm:text-5xl lg:text-6xl">Bruno's Memory Wheels <span class="block bg-gradient-to-r from-amber-200 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">The Forbidden Combinatorial Cosmos</span></h1>
+        <p class="mt-4 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg">Giordano Bruno imagined thought as a machine of rotating symbols. Spin the concentric wheels, collide impossible images, and watch a Renaissance memory engine generate fresh combinations of myth, cosmos, and philosophy.</p>
+        <div class="mt-6 flex flex-wrap gap-3 text-sm text-slate-300">
+          <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">1582–1591</span>
+          <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">Art of memory</span>
+          <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">Lullian combinatorics</span>
+          <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">Hermetic imagination</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="grid gap-8 lg:grid-cols-[1.18fr_0.82fr] lg:items-start">
+      <div class="glass rounded-[2rem] p-5 sm:p-7 shadow-glow">
+        <div class="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-amber-50 sm:text-3xl">Spin the wheel machine</h2>
+            <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">Each ring carries a symbolic alphabet: cosmic places, imaginal figures, and powers of the mind. Drag the sliders, hit <strong class="text-amber-200">Surprise me</strong>, or press the keyboard arrows while focused on a slider. The pointer selects a triad — Bruno would use such collisions to seed memory, rhetoric, and meditation.</p>
+          </div>
+          <button id="surpriseBtn" class="shrink-0 rounded-2xl border border-amber-300/30 bg-amber-300/15 px-4 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-300/25 focus:outline-none focus:ring-2 focus:ring-amber-300">Surprise me</button>
+        </div>
+
+        <div class="wheel-shell mb-6" aria-hidden="true">
+          <div class="wheel-stars"></div>
+          <div class="pointer"></div>
+          <div id="ringOuter" class="ring ring-outer"></div>
+          <div id="ringMiddle" class="ring ring-middle"></div>
+          <div id="ringInner" class="ring ring-inner"></div>
+          <div class="center-core px-3 text-center">
+            <div>
+              <div class="text-[0.55rem] uppercase tracking-[0.32em] text-amber-200/80">Ars memoriae</div>
+              <div class="mt-1 text-base font-bold text-amber-50 sm:text-lg">Wheel Core</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+          <label class="glass rounded-2xl p-4">
+            <div class="text-xs uppercase tracking-[0.28em] text-amber-200/80">Outer ring · loci</div>
+            <div id="outerName" class="mt-2 text-lg font-semibold text-amber-50"></div>
+            <input id="outerSlider" type="range" min="0" max="11" value="0" class="range-accent mt-4 w-full appearance-none rounded-full bg-white/10" aria-label="Outer ring selector" />
+          </label>
+          <label class="glass rounded-2xl p-4">
+            <div class="text-xs uppercase tracking-[0.28em] text-fuchsia-200/80">Middle ring · imagines</div>
+            <div id="middleName" class="mt-2 text-lg font-semibold text-fuchsia-50"></div>
+            <input id="middleSlider" type="range" min="0" max="11" value="0" class="range-accent mt-4 w-full appearance-none rounded-full bg-white/10" aria-label="Middle ring selector" />
+          </label>
+          <label class="glass rounded-2xl p-4">
+            <div class="text-xs uppercase tracking-[0.28em] text-cyan-200/80">Inner ring · powers</div>
+            <div id="innerName" class="mt-2 text-lg font-semibold text-cyan-50"></div>
+            <input id="innerSlider" type="range" min="0" max="11" value="0" class="range-accent mt-4 w-full appearance-none rounded-full bg-white/10" aria-label="Inner ring selector" />
+          </label>
+        </div>
+      </div>
+
+      <aside class="space-y-6">
+        <section class="glass rounded-[2rem] p-5 sm:p-6">
+          <div class="text-xs uppercase tracking-[0.3em] text-amber-200/80">Current combination</div>
+          <h2 id="comboTitle" class="mt-3 text-2xl font-black leading-tight text-amber-50 sm:text-3xl"></h2>
+          <p id="comboPrompt" class="mt-4 text-base leading-7 text-slate-200"></p>
+          <div class="mt-5 grid gap-3 text-sm sm:grid-cols-3 sm:text-[0.95rem]">
+            <div class="rounded-2xl bg-amber-300/10 p-3"><div class="text-xs uppercase tracking-[0.22em] text-amber-200/80">Locus</div><div id="factLocus" class="mt-2 font-semibold text-amber-50"></div></div>
+            <div class="rounded-2xl bg-fuchsia-300/10 p-3"><div class="text-xs uppercase tracking-[0.22em] text-fuchsia-200/80">Image</div><div id="factImage" class="mt-2 font-semibold text-fuchsia-50"></div></div>
+            <div class="rounded-2xl bg-cyan-300/10 p-3"><div class="text-xs uppercase tracking-[0.22em] text-cyan-200/80">Power</div><div id="factPower" class="mt-2 font-semibold text-cyan-50"></div></div>
+          </div>
+        </section>
+
+        <section class="glass rounded-[2rem] p-5 sm:p-6">
+          <div class="text-xs uppercase tracking-[0.3em] text-amber-200/80">Why this mattered</div>
+          <p class="mt-3 text-sm leading-6 text-slate-300 sm:text-base">Bruno wasn't making a toy. He believed rotating symbolic alphabets could <span class="text-amber-200">compress a world-view</span>: theology, astronomy, rhetoric, ethics, memory, even magical correspondences — all into a portable engine of thought.</p>
+          <ul class="mt-4 space-y-3 text-sm leading-6 text-slate-200">
+            <li class="rounded-2xl bg-white/5 p-3"><strong class="text-amber-100">Memory:</strong> vivid images make recall sticky.</li>
+            <li class="rounded-2xl bg-white/5 p-3"><strong class="text-amber-100">Combination:</strong> new pairings force fresh insight.</li>
+            <li class="rounded-2xl bg-white/5 p-3"><strong class="text-amber-100">Performance:</strong> an orator could walk a whole speech in the mind.</li>
+          </ul>
+        </section>
+      </aside>
+    </section>
+
+    <section class="mt-10 grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+      <section class="glass rounded-[2rem] p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <div class="text-xs uppercase tracking-[0.3em] text-amber-200/80">Data block</div>
+            <h2 class="mt-2 text-2xl font-bold text-amber-50">Twelve mnemonic engines</h2>
+          </div>
+          <span class="rounded-full border border-amber-200/20 px-3 py-1 text-xs text-amber-100">static JSON</span>
+        </div>
+        <div id="enginesGrid" class="mt-5 grid gap-3 sm:grid-cols-2"></div>
+      </section>
+
+      <section class="glass rounded-[2rem] p-5 sm:p-6">
+        <div class="text-xs uppercase tracking-[0.3em] text-amber-200/80">Compressed timeline</div>
+        <h2 class="mt-2 text-2xl font-bold text-amber-50">From lullian wheels to the stake</h2>
+        <div id="timeline" class="mt-6 space-y-5 border-l border-white/10 pl-6"></div>
+      </section>
+    </section>
+
+    <section class="mt-10 grid gap-8 lg:grid-cols-3">
+      <article class="glass rounded-[2rem] p-5 sm:p-6 lg:col-span-2">
+        <div class="text-xs uppercase tracking-[0.3em] text-amber-200/80">How to read the machine</div>
+        <h2 class="mt-2 text-2xl font-bold text-amber-50">Bruno's three-layer logic</h2>
+        <div class="mt-5 grid gap-4 sm:grid-cols-3">
+          <div class="rounded-2xl bg-white/5 p-4">
+            <div class="text-sm font-semibold text-amber-100">1. Place</div>
+            <p class="mt-2 text-sm leading-6 text-slate-300">A strong mental architecture — gates, towers, rooms, heavens — gives thought somewhere to land.</p>
+          </div>
+          <div class="rounded-2xl bg-white/5 p-4">
+            <div class="text-sm font-semibold text-fuchsia-100">2. Image</div>
+            <p class="mt-2 text-sm leading-6 text-slate-300">Exaggerated figures — lion, mirror, ship, eclipse — create emotional voltage. Strange images stick.</p>
+          </div>
+          <div class="rounded-2xl bg-white/5 p-4">
+            <div class="text-sm font-semibold text-cyan-100">3. Force</div>
+            <p class="mt-2 text-sm leading-6 text-slate-300">Each combination is not just remembered but activated: join, dissolve, turn, illuminate, invert, or ascend.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="glass rounded-[2rem] p-5 sm:p-6">
+        <div class="text-xs uppercase tracking-[0.3em] text-amber-200/80">Accessibility</div>
+        <h2 class="mt-2 text-2xl font-bold text-amber-50">Gentler mode baked in</h2>
+        <ul class="mt-5 space-y-3 text-sm leading-6 text-slate-200">
+          <li class="rounded-2xl bg-white/5 p-3">High-contrast gold, violet, and cyan on deep navy.</li>
+          <li class="rounded-2xl bg-white/5 p-3">Reduced-motion users get nearly static transitions.</li>
+          <li class="rounded-2xl bg-white/5 p-3">Sliders are keyboard friendly, buttons are labeled, cards stay readable on phones.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const DATA = {
+      rings: {
+        outer: [
+          { name: 'Saturn Gate', detail: 'the boundary, old age, cold structure' },
+          { name: 'Lunar Harbor', detail: 'change, moisture, memory by reflection' },
+          { name: 'Solar Court', detail: 'clarity, authority, revelation' },
+          { name: 'Mercury Stair', detail: 'language, wit, rapid movement' },
+          { name: 'Venus Garden', detail: 'attraction, sweetness, binding affection' },
+          { name: 'Mars Forge', detail: 'heat, courage, incision' },
+          { name: 'Jupiter Hall', detail: 'order, law, magnanimity' },
+          { name: 'Fixed Star Dome', detail: 'pattern, permanence, orientation' },
+          { name: 'Temple Archive', detail: 'ritual memory, inheritance, canon' },
+          { name: 'Ocean of Becoming', detail: 'flux, multiplicity, generative chaos' },
+          { name: 'Theatre of Masks', detail: 'persona, rhetoric, performed identity' },
+          { name: 'Ash Garden', detail: 'mortality, remainder, what survives fire' }
+        ],
+        middle: [
+          { name: 'Lion', detail: 'sovereignty and bold action' },
+          { name: 'Mirror', detail: 'reflection, self-division, correspondence' },
+          { name: 'Ship', detail: 'transit, hazard, finding route in motion' },
+          { name: 'Comet', detail: 'sudden disruption, omen, streaking attention' },
+          { name: 'Book', detail: 'codified knowledge, portable memory' },
+          { name: 'Labyrinth', detail: 'non-linear return, delayed understanding' },
+          { name: 'Phoenix', detail: 'renewal through destruction' },
+          { name: 'Anchor', detail: 'fixity inside turbulence' },
+          { name: 'Eye', detail: 'witnessing, surveillance, illumination' },
+          { name: 'Wheel', detail: 'cyclic order and recursive thought' },
+          { name: 'Tower', detail: 'vertical ambition, risky ascent' },
+          { name: 'Hourglass', detail: 'measured time, urgency, reversal' }
+        ],
+        inner: [
+          { name: 'Bind', detail: 'join distant things into one frame' },
+          { name: 'Invert', detail: 'flip hierarchy and reveal the underside' },
+          { name: 'Illuminate', detail: 'bring hidden relations into view' },
+          { name: 'Distill', detail: 'remove noise until essence remains' },
+          { name: 'Multiply', detail: 'let one image branch into many' },
+          { name: 'Ascend', detail: 'climb from sensible to intelligible' },
+          { name: 'Descend', detail: 'bring the abstract back into flesh' },
+          { name: 'Dissolve', detail: 'unmake fixed categories' },
+          { name: 'Conceal', detail: 'hide meaning behind an image mask' },
+          { name: 'Conjoin', detail: 'stage a marriage of opposites' },
+          { name: 'Pierce', detail: 'force a path through habit and dogma' },
+          { name: 'Remember', detail: 'fix the pattern so it returns on cue' }
+        ]
+      },
+      engines: [
+        { title: 'Lullian Wheels', blurb: 'Rotating lettered discs inherited from Ramon Llull, built to permute concepts systematically.', accent: 'amber' },
+        { title: 'Memory Palace', blurb: 'Classical loci technique: place vivid images in imagined architecture.', accent: 'fuchsia' },
+        { title: 'Hermetic Images', blurb: 'Charged emblems intended to awaken cosmic sympathy, not just recall.', accent: 'cyan' },
+        { title: 'Rhetorical Engine', blurb: 'A speech machine: combinations generate sequences, contrasts, and hooks.', accent: 'amber' },
+        { title: 'Infinite Universe', blurb: 'Bruno tied memory to his radical cosmology: reality itself was plural and alive.', accent: 'fuchsia' },
+        { title: 'Occult Compression', blurb: 'Whole metaphysical systems squeezed into compact symbolic arrays.', accent: 'cyan' },
+        { title: 'Affective Charge', blurb: 'The stranger the image, the harder it is for memory to shake loose.', accent: 'amber' },
+        { title: 'Portable Cosmos', blurb: 'The wheels let a thinker carry a miniature universe in mental form.', accent: 'fuchsia' },
+        { title: 'Counter-Schooling', blurb: 'A way to think outside scholastic categories without abandoning rigor.', accent: 'cyan' },
+        { title: 'Image Collision', blurb: 'Insight by forcing unlikely neighbors to share the same symbolic room.', accent: 'amber' },
+        { title: 'Mnemonic Ethics', blurb: 'Repeated inner rehearsal changes not only recall, but posture and judgment.', accent: 'fuchsia' },
+        { title: 'Performance Theatre', blurb: 'Bruno's memory art lived between philosophy, theatre, sermon, and spell.', accent: 'cyan' }
+      ],
+      timeline: [
+        { year: 'c. 1232', title: 'Ramon Llull builds combinatorial wheels', text: 'Llull rotates letters to explore theological relations. Bruno later radicalizes the method from logic into imaginal cosmology.' },
+        { year: '1582', title: 'De umbris idearum', text: 'Bruno publishes “On the Shadows of Ideas”, framing memory as a system of symbolic shadows that point toward intelligible truth.' },
+        { year: '1583', title: 'London years', text: 'He lectures, argues, and writes feverishly. Memory, cosmology, and rhetoric become one project.' },
+        { year: '1585', title: 'Cantus Circaeus', text: 'Bruno links mnemonic practice to transformation, enchantment, and moral imagination.' },
+        { year: '1591', title: 'Venetian invitation', text: 'He returns to Italy after an invitation from Giovanni Mocenigo, partly to teach memory techniques.' },
+        { year: '1592–1600', title: 'Trial and imprisonment', text: 'Bruno is arrested, transferred to Rome, and interrogated for years. His cosmology and theological defiance overshadow the memory work, but the whole package was inseparable.' },
+        { year: '1600', title: 'Campo de’ Fiori', text: 'Bruno is executed in Rome. The wheels survive as one of the strangest junctions of memory, magic, and philosophy in Western thought.' }
+      ]
+    };
+
+    const sliders = {
+      outer: document.getElementById('outerSlider'),
+      middle: document.getElementById('middleSlider'),
+      inner: document.getElementById('innerSlider')
+    };
+
+    const names = {
+      outer: document.getElementById('outerName'),
+      middle: document.getElementById('middleName'),
+      inner: document.getElementById('innerName')
+    };
+
+    const ringEls = {
+      outer: document.getElementById('ringOuter'),
+      middle: document.getElementById('ringMiddle'),
+      inner: document.getElementById('ringInner')
+    };
+
+    const comboTitle = document.getElementById('comboTitle');
+    const comboPrompt = document.getElementById('comboPrompt');
+    const factLocus = document.getElementById('factLocus');
+    const factImage = document.getElementById('factImage');
+    const factPower = document.getElementById('factPower');
+    const surpriseBtn = document.getElementById('surpriseBtn');
+    const wheelShell = document.querySelector('.wheel-shell');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function buildRing(el, items, color) {
+      el.innerHTML = '';
+      const step = 360 / items.length;
+      items.forEach((item, index) => {
+        const label = document.createElement('div');
+        label.className = 'ring-label';
+        label.style.transform = `rotate(${index * step}deg) translateY(calc(-50% - ${el.classList.contains('ring-outer') ? '231px' : el.classList.contains('ring-middle') ? '167px' : '102px'})) rotate(${-index * step}deg)`;
+        label.innerHTML = `<span style="color:${color};font-weight:700;display:block;margin-bottom:2px;">${String(index + 1).padStart(2,'0')}</span><span>${item.name}</span>`;
+        el.appendChild(label);
+      });
+    }
+
+    buildRing(ringEls.outer, DATA.rings.outer, '#f6c35b');
+    buildRing(ringEls.middle, DATA.rings.middle, '#d8b4fe');
+    buildRing(ringEls.inner, DATA.rings.inner, '#a5f3fc');
+
+    function sparkle() {
+      if (prefersReducedMotion) return;
+      for (let i = 0; i < 10; i++) {
+        const spark = document.createElement('div');
+        spark.className = 'spark';
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 80 + Math.random() * 130;
+        spark.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+        spark.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
+        wheelShell.appendChild(spark);
+        spark.addEventListener('animationend', () => spark.remove());
+      }
+    }
+
+    function update() {
+      const outerIndex = Number(sliders.outer.value);
+      const middleIndex = Number(sliders.middle.value);
+      const innerIndex = Number(sliders.inner.value);
+
+      const outer = DATA.rings.outer[outerIndex];
+      const middle = DATA.rings.middle[middleIndex];
+      const inner = DATA.rings.inner[innerIndex];
+
+      names.outer.textContent = outer.name;
+      names.middle.textContent = middle.name;
+      names.inner.textContent = inner.name;
+
+      ringEls.outer.style.transform = `rotate(${-outerIndex * 30}deg)`;
+      ringEls.middle.style.transform = `rotate(${-middleIndex * 30}deg)`;
+      ringEls.inner.style.transform = `rotate(${-innerIndex * 30}deg)`;
+
+      comboTitle.textContent = `${outer.name} · ${middle.name} · ${inner.name}`;
+      comboPrompt.textContent = `Imagine entering the ${outer.name.toLowerCase()}, where ${middle.name.toLowerCase()} governs the scene. Now ${inner.name.toLowerCase()} the whole image. Bruno used this kind of collision to store arguments, trigger associations, and pressure the mind into seeing relations it would normally ignore.`;
+      factLocus.textContent = outer.detail;
+      factImage.textContent = middle.detail;
+      factPower.textContent = inner.detail;
+
+      sparkle();
+    }
+
+    Object.values(sliders).forEach(slider => slider.addEventListener('input', update));
+    surpriseBtn.addEventListener('click', () => {
+      sliders.outer.value = Math.floor(Math.random() * DATA.rings.outer.length);
+      sliders.middle.value = Math.floor(Math.random() * DATA.rings.middle.length);
+      sliders.inner.value = Math.floor(Math.random() * DATA.rings.inner.length);
+      update();
+    });
+
+    const enginesGrid = document.getElementById('enginesGrid');
+    DATA.engines.forEach(engine => {
+      const colorMap = {
+        amber: 'from-amber-300/20 to-amber-100/5 border-amber-200/20',
+        fuchsia: 'from-fuchsia-300/20 to-fuchsia-100/5 border-fuchsia-200/20',
+        cyan: 'from-cyan-300/20 to-cyan-100/5 border-cyan-200/20'
+      };
+      const card = document.createElement('article');
+      card.className = `rounded-2xl border bg-gradient-to-br ${colorMap[engine.accent]} p-4`;
+      card.innerHTML = `<h3 class="text-base font-semibold text-slate-50">${engine.title}</h3><p class="mt-2 text-sm leading-6 text-slate-300">${engine.blurb}</p>`;
+      enginesGrid.appendChild(card);
+    });
+
+    const timeline = document.getElementById('timeline');
+    DATA.timeline.forEach(item => {
+      const node = document.createElement('article');
+      node.className = 'timeline-dot relative';
+      node.innerHTML = `<div class="text-xs uppercase tracking-[0.25em] text-amber-200/80">${item.year}</div><h3 class="mt-1 text-lg font-semibold text-amber-50">${item.title}</h3><p class="mt-2 text-sm leading-6 text-slate-300">${item.text}</p>`;
+      timeline.appendChild(node);
+    });
+
+    update();
+  </script>
+</body>
+</html>
